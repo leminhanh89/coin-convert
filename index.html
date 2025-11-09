@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bảng Giá Coin Trực Tuyến</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0d1117;
+      color: #fff;
+      margin: 0;
+      padding: 0;
+    }
+    h1 {
+      text-align: center;
+      padding: 20px;
+      color: #f1c40f;
+    }
+    table {
+      width: 90%;
+      margin: 20px auto;
+      border-collapse: collapse;
+    }
+    th, td {
+      border: 1px solid #333;
+      padding: 12px;
+      text-align: center;
+    }
+    th {
+      background: #161b22;
+    }
+    tr:hover {
+      background-color: #222;
+    }
+    .up { color: #2ecc71; }
+    .down { color: #e74c3c; }
+  </style>
+</head>
+<body>
+  <h1>💰 BẢNG GIÁ COIN TRỰC TUYẾN</h1>
+  <table id="coinTable">
+    <thead>
+      <tr>
+        <th>Tên Coin</th>
+        <th>Ký Hiệu</th>
+        <th>Giá (USD)</th>
+        <th>Thay đổi 24h</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <script>
+    async function getCoinData() {
+      const api = "https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=bitcoin,ethereum,binancecoin,solana,dogecoin";
+      const res = await fetch(api);
+      const data = await res.json();
+      
+      const table = document.querySelector("#coinTable tbody");
+      table.innerHTML = "";
+
+      data.forEach(coin => {
+        const row = document.createElement("tr");
+        const changeClass = coin.price_change_percentage_24h >= 0 ? "up" : "down";
+
+        row.innerHTML = `
+          <td>${coin.name}</td>
+          <td>${coin.symbol.toUpperCase()}</td>
+          <td>$${coin.current_price.toLocaleString()}</td>
+          <td class="${changeClass}">${coin.price_change_percentage_24h.toFixed(2)}%</td>
+        `;
+        table.appendChild(row);
+      });
+    }
+
+    getCoinData();
+    setInterval(getCoinData, 10000); // cập nhật mỗi 10 giây
+  </script>
+</body>
+</html>
